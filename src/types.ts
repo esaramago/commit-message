@@ -39,6 +39,10 @@ export interface OpenRouterModel {
     prompt?: string
     completion?: string
   }
+  supported_parameters?: string[]
+  architecture?: {
+    output_modalities?: string[]
+  }
 }
 
 export interface OpenRouterModelsResponse {

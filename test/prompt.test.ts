@@ -4,6 +4,7 @@ import { buildCommitPrompt, cleanCommitMessage, preprocessDiff } from '../src/pr
 import {
   isModelFree,
   isModelUnavailableError,
+  isTextChatModel,
   isProviderNotFeatured,
   prioritizeFreeModels,
   POPULAR_PAID_MODELS,
@@ -229,7 +230,52 @@ describe('OpenRouter Free Model Detection', () => {
   })
 })
 
+describe('Text Chat Model Detection', () => {
+  it('should reject tool-only models with no text generation params', () => {
+    assert.strictEqual(
+      isTextChatModel({
+        id: 'scaledown/toolcall:free',
+        supported_parameters: ['tool_choice', 'tools'],
+        architecture: { output_modalities: ['text'] },
+      }),
+      false,
+    )
+  })
+
+  it('should reject models that output non-text modalities', () => {
+    assert.strictEqual(
+      isTextChatModel({
+        id: 'google/lyria-3-pro-preview',
+        supported_parameters: ['max_tokens', 'temperature'],
+        architecture: { output_modalities: ['text', 'audio'] },
+      }),
+      false,
+    )
+  })
+
+  it('should accept regular chat models', () => {
+    assert.strictEqual(
+      isTextChatModel({
+        id: 'google/gemma-4-31b-it:free',
+        supported_parameters: ['max_tokens', 'temperature', 'tools'],
+        architecture: { output_modalities: ['text'] },
+      }),
+      true,
+    )
+    assert.strictEqual(isTextChatModel({ id: 'some/unknown-model' }), true)
+  })
+})
+
 describe('Model Unavailability Error Detection', () => {
+  it('should detect tool-only model errors', () => {
+    assert.strictEqual(
+      isModelUnavailableError(
+        "The toolcall model requires a non-empty 'tools' array; it can only respond with a tool choice",
+      ),
+      true,
+    )
+  })
+
   it('should detect "unavailable for free" errors', () => {
     const error =
       'This model is unavailable for free. The paid version is available now - use this slug instead: meta-llama/llama-3.3-70b-instruct'

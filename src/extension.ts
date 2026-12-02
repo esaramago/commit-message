@@ -6,6 +6,7 @@ import {
   fetchAvailableModels,
   generateCommitMessageWithAutoFallback,
   isModelFree,
+  isTextChatModel,
   isNetworkError,
   isProviderNotFeatured,
   POPULAR_FREE_MODELS,
@@ -249,6 +250,20 @@ export function activate(context: vscode.ExtensionContext) {
           if (action === 'Update API Key') {
             await promptAndSetApiKey(context)
           }
+        } else if (
+          errorMsg.includes('ZDR violation') ||
+          errorMsg.includes('guardrail restrictions')
+        ) {
+          // Free endpoints retain prompts, so they never qualify while the account enforces ZDR.
+          const action = await vscode.window.showErrorMessage(
+            'OpenRouter rejected the request because of your account privacy settings. Your account requires Zero Data Retention, which no free endpoint supports. Allow prompt logging/retention to use free models, or pick a paid model with a ZDR endpoint.',
+            'Open Privacy Settings',
+          )
+          if (action === 'Open Privacy Settings') {
+            await vscode.env.openExternal(
+              vscode.Uri.parse('https://openrouter.ai/settings/privacy'),
+            )
+          }
         } else {
           const action = await vscode.window.showErrorMessage(
             `Failed to generate commit message: ${errorMsg}`,
@@ -363,7 +378,9 @@ export function activate(context: vscode.ExtensionContext) {
           return
         }
 
-        const freeModels = models.filter((m) => isModelFree(m))
+        const freeModels = models.filter(
+          (m) => isModelFree(m) && isTextChatModel(m),
+        )
         const paidModels = models.filter(
           (m) => !isModelFree(m) && !isProviderNotFeatured(m.id),
         )

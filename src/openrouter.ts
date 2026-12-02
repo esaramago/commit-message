@@ -103,6 +103,25 @@ export function isModelFree(model: OpenRouterModel): boolean {
   return promptPrice === '0' && completionPrice === '0';
 }
 
+// Tool-only models (e.g. scaledown/toolcall) and audio generators are priced as
+// free but never return a commit message, so they must stay out of auto-picks.
+export function isTextChatModel(model: OpenRouterModel): boolean {
+  const outputs = model.architecture?.output_modalities;
+  if (outputs?.length && outputs.some((modality) => modality !== 'text')) {
+    return false;
+  }
+
+  const params = model.supported_parameters;
+  if (params?.length) {
+    const generationParams = ['max_tokens', 'max_completion_tokens', 'temperature'];
+    if (!generationParams.some((param) => params.includes(param))) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 export function isNetworkError(err: any): boolean {
   if (!err) {
     return false;
@@ -178,6 +197,8 @@ export function isModelUnavailableError(errorMessage: string): boolean {
     lower.includes('timeout') ||
     lower.includes('overloaded') ||
     lower.includes('capacity') ||
+    lower.includes('requires a non-empty') ||
+    lower.includes('can only respond with a tool') ||
     lower.includes('reasoning is mandatory') ||
     lower.includes('cannot be disabled')
   );
@@ -252,7 +273,7 @@ export async function getLiveFreeModelIds(apiKey?: string): Promise<string[]> {
 
   const models = await fetchAvailableModels(apiKey);
   const freeIds = models
-    .filter((m) => isModelFree(m) && !isProviderNotFeatured(m.id))
+    .filter((m) => isModelFree(m) && isTextChatModel(m) && !isProviderNotFeatured(m.id))
     .map((m) => m.id);
 
   if (freeIds.length > 0) {
