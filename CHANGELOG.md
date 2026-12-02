@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.5.3] - 2026-12-02
+
+### Added
+- Added `isTextChatModel` to filter out tool-only and non-text output models from free model lists.
+
+### Changed
+- Bumped `esbuild` to `0.28.2` and `typescript` to `5.9.3`.
+
 ## [1.5.2] - 2026-10-29
 
 ### Added
