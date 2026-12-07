@@ -62,6 +62,15 @@ describe('Prompt & Message Formatting', () => {
     assert.strictEqual(cleanCommitMessage(unclosed), '')
   })
 
+  it('should drop commentary that is not a conventional commit line', () => {
+    const raw =
+      'feat: update styles to use CSS custom properties\n\nThis commit message follows the Conventional Commits specification. It describes the changes.'
+    assert.strictEqual(
+      cleanCommitMessage(raw),
+      'feat: update styles to use CSS custom properties',
+    )
+  })
+
   it('should deduplicate exact repeated messages without separator', () => {
     const repeated =
       'feat: add telemetry configuration and update version to 0.1.2feat: add telemetry configuration and update version to 0.1.2'

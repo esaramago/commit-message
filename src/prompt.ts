@@ -205,6 +205,19 @@ export function cleanCommitMessage(rawMessage: string): string {
 
   cleaned = stripQuotes(cleaned)
 
+  // Drop prose the model adds around the commit (e.g. "This commit message follows...")
+  const conventionalLines = cleaned
+    .split(/\r?\n/)
+    .filter(
+      (line) =>
+        line.trim() === '' ||
+        /^[-*•]\s/.test(line.trim()) ||
+        CONVENTIONAL_PREFIX_RE.test(stripQuotes(line.trim())),
+    )
+  if (conventionalLines.length > 0) {
+    cleaned = conventionalLines.join('\n')
+  }
+
   // 1. If entire message is an exact or whitespace-separated repetition (e.g. "feat: foo...feat: foo..." or "feat: foo\n\nfeat: foo")
   const wholeMatch = /^(.{8,}?)(\s*\1)+$/s.exec(cleaned)
   if (wholeMatch) {
