@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.5.4] - 2026-12-07
+
+### Fixed
+- Commit messages no longer include prose the model adds around the commit (e.g. "This commit message follows..."). Lines that are neither Conventional Commits lines, bullets, nor blank lines are dropped.
+
 ## [1.5.3] - 2026-12-02
 
 ### Added
