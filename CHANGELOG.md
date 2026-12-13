@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.5.5] - 2026-12-13
+
+### Changed
+- Updated `tsconfig.json` to include the `test` directory (`rootDir: "."`, `include: ["src/**/*", "test/**/*"]`) for TypeScript type checking.
+
 ## [1.5.4] - 2026-12-07
 
 ### Fixed
